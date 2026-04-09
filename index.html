@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="en" class="h-full">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Blog</title>
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+    <script src="/_sdk/element_sdk.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&amp;family=Source+Sans+3:wght@300;400;500;600;700&amp;display=swap"
+        rel="stylesheet">
+    <style>
+        .font-display {
+            font-family: 'Playfair Display', Georgia, serif;
+        }
+
+        .font-body {
+            font-family: 'Source Sans 3', 'Segoe UI', sans-serif;
+        }
+
+        .blog-card {
+            transition: transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94), box-shadow 0.35s ease;
+        }
+
+        .blog-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12);
+        }
+
+        .tag-pill {
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+
+        .tag-pill:hover {
+            filter: brightness(0.9);
+        }
+
+        .fade-in {
+            opacity: 0;
+            transform: translateY(24px);
+            animation: fadeUp 0.7s ease forwards;
+        }
+
+        .fade-in-delay-1 {
+            animation-delay: 0.1s;
+        }
+
+        .fade-in-delay-2 {
+            animation-delay: 0.2s;
+        }
+
+        .fade-in-delay-3 {
+            animation-delay: 0.3s;
+        }
+
+        .fade-in-delay-4 {
+            animation-delay: 0.4s;
+        }
+
+        .fade-in-delay-5 {
+            animation-delay: 0.5s;
+        }
+
+        @keyframes fadeUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero-pattern {
+            background-image: radial-gradient(circle at 20% 50%, rgba(220, 38, 38, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(220, 38, 38, 0.05) 0%, transparent 40%);
+        }
+
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .line-clamp-3 {
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .nav-link {
+            position: relative;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        .mobile-menu {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease;
+        }
+
+        .mobile-menu.open {
+            max-height: 400px;
+        }
+
+        .newsletter-input:focus {
+            outline: none;
+        }
+
+        .like-btn {
+            transition: transform 0.2s ease;
+        }
+
+        .like-btn:active {
+            transform: scale(1.3);
+        }
+
+        .share-tooltip {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+        }
+
+        .share-tooltip.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+    </style>
+    <style>
+        body {
+            box-sizing: border-box;
+        }
+    </style>
+    <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+</head>
+
+<body class="h-full font-body" style="background-color: #FAFAF7; color: #1a1a1a;">
+    <div id="app-wrapper" class="w-full h-full overflow-auto"><!-- Navigation -->
+        <nav id="main-nav" class="sticky top-0 z-50 backdrop-blur-md border-b"
+            style="background: rgba(250,250,247,0.92); border-color: #e5e2dc;">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between h-16"><a href="#" class="font-display font-bold text-2xl"
+                        id="nav-title" style="color: #1a1a1a;">Marginalia</a>
+                    <div class="hidden md:flex items-center gap-8"><a href="#"
+                            class="nav-link text-sm font-medium tracking-wide uppercase" style="color: #1a1a1a;"
+                            onmouseover="this.querySelector('::after') || (this.style.opacity='0.7')"
+                            onmouseout="this.style.opacity='1'">Stories</a> <a href="#"
+                            class="nav-link text-sm font-medium tracking-wide uppercase" style="color: #1a1a1a;"
+                            onmouseover="this.style.opacity='0.7'" onmouseout="this.style.opacity='1'">Essays</a> <a
+                            href="#" class="nav-link text-sm font-medium tracking-wide uppercase"
+                            style="color: #1a1a1a;" onmouseover="this.style.opacity='0.7'"
+                            onmouseout="this.style.opacity='1'">About</a> <button id="search-toggle"
+                            class="p-2 rounded-full hover:bg-black/5 transition" aria-label="Search"> <i
+                                data-lucide="search" style="width:18px;height:18px;color:#1a1a1a;"></i> </button>
+                    </div><button id="mobile-toggle" class="md:hidden p-2 rounded-lg hover:bg-black/5"
+                        aria-label="Toggle menu"> <i data-lucide="menu"
+                            style="width:22px;height:22px;color:#1a1a1a;"></i> </button>
+                </div>
+                <div id="mobile-menu" class="mobile-menu md:hidden">
+                    <div class="pb-4 flex flex-col gap-3"><a href="#"
+                            class="text-sm font-medium tracking-wide uppercase py-2" style="color:#1a1a1a;">Stories</a>
+                        <a href="#" class="text-sm font-medium tracking-wide uppercase py-2"
+                            style="color:#1a1a1a;">Essays</a> <a href="#"
+                            class="text-sm font-medium tracking-wide uppercase py-2" style="color:#1a1a1a;">About</a>
+                    </div>
+                </div>
+            </div>
+        </nav><!-- Search Overlay -->
+        <div id="search-overlay" class="fixed inset-0 z-[60] hidden" style="background:rgba(0,0,0,0.6);">
+            <div class="flex items-start justify-center pt-32 px-4">
+                <div class="w-full max-w-xl rounded-2xl p-6" style="background:#FAFAF7;">
+                    <div class="flex items-center gap-3 border-b pb-4" style="border-color:#e5e2dc;"><i
+                            data-lucide="search" style="width:20px;height:20px;color:#888;"></i> <input
+                            id="search-input" type="text" placeholder="Search articles..."
+                            class="newsletter-input flex-1 bg-transparent text-lg" style="color:#1a1a1a;"> <button
+                            id="search-close" class="p-1 rounded-full hover:bg-black/5"><i data-lucide="x"
+                                style="width:20px;height:20px;color:#888;"></i></button>
+                    </div>
+                    <div id="search-results" class="mt-4 text-sm" style="color:#666;">
+                        Type to search...
+                    </div>
+                </div>
+            </div>
+        </div><!-- Hero -->
+        <header class="hero-pattern py-20 sm:py-28 px-4 fade-in">
+            <div class="max-w-4xl mx-auto text-center"><span
+                    class="inline-block text-xs font-semibold tracking-[0.25em] uppercase mb-6 px-4 py-1.5 rounded-full"
+                    style="background:#DC2626; color:#fff;">Featured</span>
+                <h1 id="hero-title" class="font-display font-900 text-4xl sm:text-5xl lg:text-6xl leading-tight mb-6"
+                    style="color:#1a1a1a;">The Art of Slow Reading in a Fast-Scrolling World</h1>
+                <p id="hero-subtitle" class="font-body text-lg sm:text-xl leading-relaxed max-w-2xl mx-auto mb-8"
+                    style="color:#555;">Rediscovering the beauty of lingering over words, sentences, and ideas — a
+                    manifesto for the patient reader.</p>
+                <div class="flex items-center justify-center gap-4">
+                    <div class="w-10 h-10 rounded-full flex items-center justify-center font-display font-bold text-sm"
+                        style="background:#DC2626; color:#fff;">
+                        E.W
+                    </div>
+                    <div class="text-left">
+                        <p class="text-sm font-semibold" style="color:#1a1a1a;">Elena Westbrook</p>
+                        <p class="text-xs" style="color:#888;">Dec 14, 2024 · 8 min read</p>
+                    </div>
+                </div>
+            </div>
+        </header><!-- Blog Grid -->
+        <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16"><!-- Category Filter -->
+            <div class="flex items-center gap-3 mb-12 overflow-x-auto pb-2 fade-in fade-in-delay-1"><button
+                    class="category-btn tag-pill px-5 py-2 rounded-full text-sm font-medium whitespace-nowrap"
+                    style="background:#1a1a1a; color:#fff;" data-category="all">All Posts</button> <button
+                    class="category-btn tag-pill px-5 py-2 rounded-full text-sm font-medium whitespace-nowrap"
+                    style="background:#e5e2dc; color:#1a1a1a;" data-category="culture">Culture</button> <button
+                    class="category-btn tag-pill px-5 py-2 rounded-full text-sm font-medium whitespace-nowrap"
+                    style="background:#e5e2dc; color:#1a1a1a;" data-category="technology">Technology</button> <button
+                    class="category-btn tag-pill px-5 py-2 rounded-full text-sm font-medium whitespace-nowrap"
+                    style="background:#e5e2dc; color:#1a1a1a;" data-category="design">Design</button> <button
+                    class="category-btn tag-pill px-5 py-2 rounded-full text-sm font-medium whitespace-nowrap"
+                    style="background:#e5e2dc; color:#1a1a1a;" data-category="travel">Travel</button>
+            </div>
+            <div id="blog-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            </div><!-- Load More -->
+            <div class="text-center mt-14 fade-in"><button id="load-more"
+                    class="inline-flex items-center gap-2 px-8 py-3 rounded-full text-sm font-semibold tracking-wide transition hover:shadow-lg"
+                    style="background:#1a1a1a; color:#fff;"> Load More Articles <i data-lucide="arrow-down"
+                        style="width:16px;height:16px;"></i> </button>
+            </div>
+        </main><!-- Newsletter -->
+        <section class="py-20 px-4 fade-in" style="background:#1a1a1a;">
+            <div class="max-w-2xl mx-auto text-center">
+                <h2 class="font-display text-3xl sm:text-4xl font-bold mb-4" style="color:#FAFAF7;">Stay Curious</h2>
+                <p class="mb-8 text-base" style="color:#999;">Get our best stories delivered to your inbox every week.
+                    No spam, just thoughtful writing.</p>
+                <form id="newsletter-form" class="flex flex-col sm:flex-row gap-3 max-w-md mx-auto"><label
+                        for="email-input" class="sr-only">Email address</label> <input id="email-input" type="email"
+                        placeholder="your@email.com" class="newsletter-input flex-1 px-5 py-3 rounded-full text-sm"
+                        style="background:#2a2a2a; color:#fff; border:1px solid #444;"> <button type="submit"
+                        class="px-6 py-3 rounded-full text-sm font-semibold transition hover:brightness-110"
+                        style="background:#DC2626; color:#fff;">Subscribe</button>
+                </form>
+                <p id="newsletter-msg" class="mt-4 text-sm hidden" style="color:#4ade80;"></p>
+            </div>
+        </section><!-- Footer -->
+        <footer class="py-12 px-4 border-t" style="border-color:#e5e2dc; background:#FAFAF7;">
+            <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+                <p id="footer-text" class="text-sm" style="color:#888;">© 2024 Marginalia. Crafted with intention.</p>
+                <div class="flex items-center gap-5"><a href="#" class="hover:opacity-60 transition"
+                        aria-label="Twitter"><i data-lucide="twitter"
+                            style="width:18px;height:18px;color:#888;"></i></a> <a href="#"
+                        class="hover:opacity-60 transition" aria-label="Instagram"><i data-lucide="instagram"
+                            style="width:18px;height:18px;color:#888;"></i></a> <a href="#"
+                        class="hover:opacity-60 transition" aria-label="GitHub"><i data-lucide="github"
+                            style="width:18px;height:18px;color:#888;"></i></a>
+                </div>
+            </div>
+        </footer>
+    </div>
+    <script>
+        // Blog data
+        const posts = [
+            { id: 1, title: "Why Bookstores Still Matter in a Digital Age", excerpt: "In the quiet aisles of independent bookshops, something irreplaceable persists — the serendipity of discovery that algorithms can never replicate.", category: "culture", author: "Marcus Chen", date: "Dec 12, 2024", readTime: "6 min", likes: 42, tag: "Culture" },
+            { id: 2, title: "Designing for Silence: The New UX Frontier", excerpt: "The most powerful design choice might be what you leave out. How leading products embrace negative space and intentional restraint.", category: "design", author: "Priya Sharma", date: "Dec 10, 2024", readTime: "5 min", likes: 67, tag: "Design" },
+            { id: 3, title: "Trains, Not Planes: Rethinking European Travel", excerpt: "A six-hour rail journey through the Swiss Alps changed how I think about getting from A to B — and everything in between.", category: "travel", author: "Lukas Brandt", date: "Dec 8, 2024", readTime: "7 min", likes: 89, tag: "Travel" },
+            { id: 4, title: "The Quiet Revolution of Local-First Software", excerpt: "A growing movement of developers is building apps that work offline-first, putting data ownership back where it belongs.", category: "technology", author: "Suki Tanaka", date: "Dec 5, 2024", readTime: "9 min", likes: 124, tag: "Technology" },
+            { id: 5, title: "On Handwritten Letters and Human Connection", excerpt: "In an era of instant messaging, the deliberate slowness of putting pen to paper carries a weight that pixels never will.", category: "culture", author: "Amira Hassan", date: "Dec 3, 2024", readTime: "4 min", likes: 56, tag: "Culture" },
+            { id: 6, title: "The Typography of Street Signs Around the World", excerpt: "From Tokyo's dense Kanji signage to Helsinki's clean sans-serifs — what urban lettering reveals about a city's soul.", category: "design", author: "Ren Watanabe", date: "Dec 1, 2024", readTime: "8 min", likes: 73, tag: "Design" },
+        ];
+
+        const tagColors = { Culture: "#8B5CF6", Design: "#DC2626", Travel: "#059669", Technology: "#2563EB" };
+        let currentCategory = "all";
+        let likedPosts = new Set();
+
+        function createPostCard(post, index) {
+            const liked = likedPosts.has(post.id);
+            const card = document.createElement('article');
+            card.className = `blog-card rounded-2xl overflow-hidden fade-in fade-in-delay-${Math.min(index + 1, 5)}`;
+            card.dataset.category = post.category;
+            card.style.background = '#fff';
+            card.style.border = '1px solid #e5e2dc';
+            card.innerHTML = `
+        <div class="h-48 relative flex items-center justify-center" style="background:linear-gradient(135deg, ${tagColors[post.tag]}15, ${tagColors[post.tag]}08);">
+          <span class="font-display text-6xl font-bold opacity-10" style="color:${tagColors[post.tag]};">${post.tag[0]}</span>
+          <span class="absolute top-4 left-4 text-xs font-semibold px-3 py-1 rounded-full" style="background:${tagColors[post.tag]}; color:#fff;">${post.tag}</span>
+        </div>
+        <div class="p-6">
+          <h3 class="font-display font-bold text-xl mb-3 leading-snug line-clamp-2 cursor-pointer hover:opacity-70 transition" style="color:#1a1a1a;">${post.title}</h3>
+          <p class="text-sm leading-relaxed mb-4 line-clamp-3" style="color:#666;">${post.excerpt}</p>
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <div class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold" style="background:${tagColors[post.tag]}22; color:${tagColors[post.tag]};">${post.author.split(' ').map(n => n[0]).join('')}</div>
+              <div>
+                <p class="text-xs font-medium" style="color:#1a1a1a;">${post.author}</p>
+                <p class="text-[11px]" style="color:#aaa;">${post.date} · ${post.readTime}</p>
+              </div>
+            </div>
+            <button class="like-btn flex items-center gap-1 text-xs font-medium px-2 py-1 rounded-full hover:bg-black/5 transition" data-post-id="${post.id}" onclick="toggleLike(${post.id}, this)" style="color:${liked ? '#DC2626' : '#888'};">
+              <i data-lucide="${liked ? 'heart' : 'heart'}" style="width:14px;height:14px;${liked ? 'fill:#DC2626;stroke:#DC2626;' : ''}"></i>
+              <span>${post.likes + (liked ? 1 : 0)}</span>
+            </button>
+          </div>
+        </div>`;
+            return card;
+        }
+
+        function renderPosts() {
+            const grid = document.getElementById('blog-grid');
+            grid.innerHTML = '';
+            const filtered = currentCategory === 'all' ? posts : posts.filter(p => p.category === currentCategory);
+            if (filtered.length === 0) {
+                grid.innerHTML = '<div class="col-span-full text-center py-16"><p class="font-display text-2xl" style="color:#ccc;">No articles found</p></div>';
+                return;
+            }
+            filtered.forEach((post, i) => grid.appendChild(createPostCard(post, i)));
+            lucide.createIcons();
+        }
+
+        function toggleLike(id, btn) {
+            if (likedPosts.has(id)) likedPosts.delete(id); else likedPosts.add(id);
+            renderPosts();
+        }
+
+        // Category filter
+        document.querySelectorAll('.category-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentCategory = btn.dataset.category;
+                document.querySelectorAll('.category-btn').forEach(b => { b.style.background = '#e5e2dc'; b.style.color = '#1a1a1a'; });
+                btn.style.background = '#1a1a1a'; btn.style.color = '#fff';
+                renderPosts();
+            });
+        });
+
+        // Mobile menu
+        document.getElementById('mobile-toggle').addEventListener('click', () => {
+            document.getElementById('mobile-menu').classList.toggle('open');
+        });
+
+        // Search
+        document.getElementById('search-toggle').addEventListener('click', () => {
+            const overlay = document.getElementById('search-overlay');
+            overlay.classList.remove('hidden');
+            setTimeout(() => document.getElementById('search-input').focus(), 100);
+        });
+        document.getElementById('search-close').addEventListener('click', () => {
+            document.getElementById('search-overlay').classList.add('hidden');
+        });
+        document.getElementById('search-overlay').addEventListener('click', (e) => {
+            if (e.target === e.currentTarget) document.getElementById('search-overlay').classList.add('hidden');
+        });
+        document.getElementById('search-input').addEventListener('input', (e) => {
+            const q = e.target.value.toLowerCase();
+            const results = document.getElementById('search-results');
+            if (!q) { results.textContent = 'Type to search...'; return; }
+            const matches = posts.filter(p => p.title.toLowerCase().includes(q) || p.excerpt.toLowerCase().includes(q));
+            results.innerHTML = matches.length ? matches.map(p => `<div class="py-3 border-b cursor-pointer hover:opacity-70 transition" style="border-color:#e5e2dc;" onclick="document.getElementById('search-overlay').classList.add('hidden')"><p class="font-medium" style="color:#1a1a1a;">${p.title}</p><p class="text-xs mt-1" style="color:#888;">${p.author} · ${p.readTime}</p></div>`).join('') : '<p style="color:#888;">No results found</p>';
+        });
+
+        // Newsletter
+        document.getElementById('newsletter-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const msg = document.getElementById('newsletter-msg');
+            const input = document.getElementById('email-input');
+            if (input.value) { msg.textContent = '✓ Subscribed! Welcome aboard.'; msg.classList.remove('hidden'); input.value = ''; }
+        });
+
+        // Load more (demo)
+        document.getElementById('load-more').addEventListener('click', function () {
+            this.innerHTML = '<span>No more articles</span>';
+            this.style.opacity = '0.5';
+            this.disabled = true;
+        });
+
+        // Scroll animations
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(e => { if (e.isIntersecting) { e.target.style.animationPlayState = 'running'; observer.unobserve(e.target); } });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.fade-in').forEach(el => { el.style.animationPlayState = 'paused'; observer.observe(el); });
+
+        // Element SDK
+        const defaultConfig = {
+            site_title: "Marginalia",
+            hero_title: "The Art of Slow Reading in a Fast-Scrolling World",
+            hero_subtitle: "Rediscovering the beauty of lingering over words, sentences, and ideas — a manifesto for the patient reader.",
+            footer_text: "© 2024 Marginalia. Crafted with intention.",
+            background_color: "#FAFAF7",
+            surface_color: "#ffffff",
+            text_color: "#1a1a1a",
+            primary_action_color: "#DC2626",
+            secondary_action_color: "#e5e2dc",
+            font_family: "Playfair Display",
+            font_size: 16
+        };
+
+        function applyConfig(config) {
+            const c = { ...defaultConfig, ...config };
+            const bg = c.background_color;
+            const surface = c.surface_color;
+            const text = c.text_color;
+            const primary = c.primary_action_color;
+            const secondary = c.secondary_action_color;
+            const font = c.font_family;
+            const baseSize = c.font_size;
+
+            document.body.style.backgroundColor = bg;
+            document.body.style.color = text;
+            document.getElementById('nav-title').textContent = c.site_title;
+            document.getElementById('nav-title').style.color = text;
+            document.getElementById('hero-title').textContent = c.hero_title;
+            document.getElementById('hero-title').style.color = text;
+            document.getElementById('hero-subtitle').textContent = c.hero_subtitle;
+            document.getElementById('footer-text').textContent = c.footer_text;
+
+            // Font
+            const displayStack = `${font}, Georgia, serif`;
+            document.querySelectorAll('.font-display').forEach(el => el.style.fontFamily = displayStack);
+            document.getElementById('hero-title').style.fontFamily = displayStack;
+
+            // Font size
+            document.getElementById('hero-title').style.fontSize = `${baseSize * 3}px`;
+            document.getElementById('hero-subtitle').style.fontSize = `${baseSize * 1.15}px`;
+
+            // Nav bg
+            document.getElementById('main-nav').style.background = `${bg}ee`;
+
+            // Category buttons
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                if (btn.dataset.category === currentCategory) { btn.style.background = text; btn.style.color = bg; }
+                else { btn.style.background = secondary; btn.style.color = text; }
+            });
+
+            // Featured tag
+            const featuredTag = document.querySelector('header .rounded-full');
+            if (featuredTag && featuredTag.textContent === 'Featured') featuredTag.style.background = primary;
+
+            // Cards
+            document.querySelectorAll('.blog-card').forEach(card => { card.style.background = surface; card.style.borderColor = secondary; });
+
+            // Load more button
+            const loadMore = document.getElementById('load-more');
+            loadMore.style.background = text; loadMore.style.color = bg;
+
+            // Newsletter section
+            const nlSection = document.querySelector('section[style*="background:#1a1a1a"]') || document.querySelectorAll('section')[0];
+            if (nlSection) { nlSection.style.background = text; nlSection.querySelectorAll('h2').forEach(h => h.style.color = bg); }
+            const nlBtn = document.querySelector('#newsletter-form button[type="submit"]');
+            if (nlBtn) nlBtn.style.background = primary;
+        }
+
+        if (window.elementSdk) {
+            window.elementSdk.init({
+                defaultConfig,
+                onConfigChange: async (config) => applyConfig(config),
+                mapToCapabilities: (config) => ({
+                    recolorables: [
+                        { get: () => config.background_color || defaultConfig.background_color, set: (v) => { config.background_color = v; window.elementSdk.setConfig({ background_color: v }); } },
+                        { get: () => config.surface_color || defaultConfig.surface_color, set: (v) => { config.surface_color = v; window.elementSdk.setConfig({ surface_color: v }); } },
+                        { get: () => config.text_color || defaultConfig.text_color, set: (v) => { config.text_color = v; window.elementSdk.setConfig({ text_color: v }); } },
+                        { get: () => config.primary_action_color || defaultConfig.primary_action_color, set: (v) => { config.primary_action_color = v; window.elementSdk.setConfig({ primary_action_color: v }); } },
+                        { get: () => config.secondary_action_color || defaultConfig.secondary_action_color, set: (v) => { config.secondary_action_color = v; window.elementSdk.setConfig({ secondary_action_color: v }); } },
+                    ],
+                    borderables: [],
+                    fontEditable: { get: () => config.font_family || defaultConfig.font_family, set: (v) => { config.font_family = v; window.elementSdk.setConfig({ font_family: v }); } },
+                    fontSizeable: { get: () => config.font_size || defaultConfig.font_size, set: (v) => { config.font_size = v; window.elementSdk.setConfig({ font_size: v }); } },
+                }),
+                mapToEditPanelValues: (config) => new Map([
+                    ["site_title", config.site_title || defaultConfig.site_title],
+                    ["hero_title", config.hero_title || defaultConfig.hero_title],
+                    ["hero_subtitle", config.hero_subtitle || defaultConfig.hero_subtitle],
+                    ["footer_text", config.footer_text || defaultConfig.footer_text],
+                ])
+            });
+        }
+
+        renderPosts();
+        lucide.createIcons();
+    </script>
+    <script>(function () { function c() { var b = a.contentDocument || a.contentWindow.document; if (b) { var d = b.createElement('script'); d.innerHTML = "window.__CF$cv$params={r:'9e9ee00a75abfd6d',t:'MTc3NTc5Mzk0Ny4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);"; b.getElementsByTagName('head')[0].appendChild(d) } } if (document.body) { var a = document.createElement('iframe'); a.height = 1; a.width = 1; a.style.position = 'absolute'; a.style.top = 0; a.style.left = 0; a.style.border = 'none'; a.style.visibility = 'hidden'; document.body.appendChild(a); if ('loading' !== document.readyState) c(); else if (window.addEventListener) document.addEventListener('DOMContentLoaded', c); else { var e = document.onreadystatechange || function () { }; document.onreadystatechange = function (b) { e(b); 'loading' !== document.readyState && (document.onreadystatechange = e, c()) } } } })();</script>
+</body>
+
+</html>
